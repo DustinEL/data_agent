@@ -1,0 +1,25 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+#Configuration files
+conf/app_config.yaml
+
+
+# 本地密钥
+.env
+# 但模板要提交
+!.env.example
+# 模型权重不入库，从 HuggingFace 下载
+docker/embedding/bge-large-zh-v1.5/
+
+# 运行日志
+
+logs/

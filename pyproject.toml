@@ -1,0 +1,32 @@
+[project]
+name = "data-agent"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "DustinEL", email = "2529983818@qq.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "asyncmy>=0.2.18",
+    "cryptography>=50.0.2",
+    "elasticsearch[async]>=8,<9",
+    "fastapi[standard]>=0.162.2",
+    "greenlet>=3.0",
+    "jieba>=0.42.1",
+    "langchain>=1.4.9",
+    "langchain-huggingface>=1.2.3",
+    "langgraph>=1.2.20",
+    "loguru>=0.7.3",
+    "omegaconf>=2.4.0",
+    "pyyaml>=6.0.3",
+    "qdrant-client>=1.20.0",
+    "sqlalchemy>=2.1.8",
+]
+
+[project.scripts]
+data-agent = "data_agent:main"
+
+[build-system]
+requires = ["uv_build>=0.12.7,<0.13.0"]
+build-backend = "uv_build"
