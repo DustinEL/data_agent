@@ -16,6 +16,7 @@ dependencies = [
     "jieba>=0.42.1",
     "langchain>=1.4.9",
     "langchain-huggingface>=1.2.3",
+    "langchain-openai>=1.8.5",
     "langgraph>=1.2.20",
     "loguru>=0.7.3",
     "omegaconf>=2.4.0",

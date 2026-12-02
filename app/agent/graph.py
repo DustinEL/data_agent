@@ -1,3 +1,4 @@
+
 from langgraph.graph import END, START, StateGraph
 
 from app.agent.context import DataAgentContext
@@ -15,6 +16,8 @@ from app.agent.nodes.recall_value import recall_value
 from app.agent.nodes.validate_sql import validate_sql
 
 from app.agent.state import DataAgentState
+from app.clients import embedding_client_manager, qdrant_client_manager
+from app.repositories.qdrant.column_qdrant_repository import ColumnQdrantRepository
 
 
 graph_builder = StateGraph(state_schema=DataAgentState,context_schema=DataAgentContext)
@@ -54,7 +57,28 @@ graph_builder.add_edge("correct_sql", "run_sql")
 graph_builder.add_edge("run_sql", END)
 
 graph = graph_builder.compile()
-print(graph.get_graph().draw_mermaid())
+# print(graph.get_graph().draw_mermaid())
+
+if __name__ == "__main__":
+    async def test():
+
+        qdrant_client_manager.init()
+        embedding_client_manager.init()
+        column_qdrant_repository = ColumnQdrantRepository(qdrant_client_manager)
+
+
+        state=DataAgentState(query="统计华北地区的销售总额")
+        context=DataAgentContext(column_qdrant_repository=column_qdrant_repository,
+                                 embedding_client=embedding_client_manager.client)
+        async for chunk in graph.stream(input=state,context=context,stream_mode="custom"):
+            print(chunk)
+
+        await qdrant_client_manager.close()
+
+
+    import asyncio
+    asyncio.run(test())
+
 
 
 

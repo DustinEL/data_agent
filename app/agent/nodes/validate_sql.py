@@ -5,5 +5,9 @@ from langgraph.runtime import Runtime
 
 
 async def validate_sql(state:DataAgentState,runtime:Runtime[DataAgentContext]):
-    pass
+    writer= runtime.stream_writer()
+    writer("验证SQL语句")
+    import asyncio
+    await asyncio.sleep(1)
+    return {"error":None}
 
