@@ -38,7 +38,7 @@ async def recall_column(state:DataAgentState,runtime:Runtime[DataAgentContext]):
                 column_info_map[column_info.id] = column_info
     retrieved_column_infos:list[ColumnInfo] = list(column_info_map.values())
 
-    logger.info(f"检索字段信息: {[c.name for c in column_info_map.values()]}")
+    logger.info(f"检索字段信息: {list(column_info_map.keys())}")
     return {"retrieved_column_infos":retrieved_column_infos}
 
 

@@ -24,7 +24,7 @@ class ColumnQdrantRepository:
         for i in range(0,len(points),batch_size):
             await self.client.upsert(collection_name=self.collection_name,points=points[i:i+batch_size])
 
-    async def search(self,embedding:list[float],score_threshold:float=0.6,limit:int =  20):
+    async def search(self,embedding:list[float],score_threshold:float=0.6,limit:int =  20)->list[ColumnInfo]:
         #查询数据
         result = await self.client.query_points(
                     collection_name=self.collection_name,

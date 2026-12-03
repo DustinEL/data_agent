@@ -18,6 +18,7 @@ from app.agent.nodes.validate_sql import validate_sql
 from app.agent.state import DataAgentState
 from app.clients import embedding_client_manager, qdrant_client_manager
 from app.repositories.qdrant.column_qdrant_repository import ColumnQdrantRepository
+from app.repositories.qdrant.metric_qdrant_repository import MetricQdrantRepository
 
 
 graph_builder = StateGraph(state_schema=DataAgentState,context_schema=DataAgentContext)
@@ -64,12 +65,14 @@ if __name__ == "__main__":
 
         qdrant_client_manager.init()
         embedding_client_manager.init()
-        column_qdrant_repository = ColumnQdrantRepository(qdrant_client_manager)
+        column_qdrant_repository = ColumnQdrantRepository(qdrant_client_manager.client)
+        metric_qdrant_repository = MetricQdrantRepository(qdrant_client_manager.client)
 
 
         state=DataAgentState(query="统计华北地区的销售总额")
         context=DataAgentContext(column_qdrant_repository=column_qdrant_repository,
-                                 embedding_client=embedding_client_manager.client)
+                                 embedding_client=embedding_client_manager.client,
+                                 metric_qdrant_repository=metric_qdrant_repository)
         async for chunk in graph.stream(input=state,context=context,stream_mode="custom"):
             print(chunk)
 
