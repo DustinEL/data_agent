@@ -14,9 +14,10 @@ from app.agent.nodes.recall_column import recall_column
 from app.agent.nodes.recall_metric import recall_metric
 from app.agent.nodes.recall_value import recall_value
 from app.agent.nodes.validate_sql import validate_sql
-
 from app.agent.state import DataAgentState
-from app.clients import embedding_client_manager, qdrant_client_manager
+from app.clients import embedding_client_manager, es_client_manager, qdrant_client_manager,meta_mysql_client_manager
+from app.repositories.es.value_es_repository import ValueESRepository
+from app.repositories.mysql.meta.meta_mysql_repository import MetaMySQLRepository
 from app.repositories.qdrant.column_qdrant_repository import ColumnQdrantRepository
 from app.repositories.qdrant.metric_qdrant_repository import MetricQdrantRepository
 
@@ -34,7 +35,7 @@ graph_builder.add_node("add_extra_context", add_extra_context)
 graph_builder.add_node("generate_sql", generate_sql)
 graph_builder.add_node("validate_sql", validate_sql)
 graph_builder.add_node("correct_sql", correct_sql)
-graph_builder.add_node("execute_sql", run_sql)
+graph_builder.add_node("run_sql", run_sql)
 
 # 添加关系
 graph_builder.add_edge(START, "extract_keywords")
@@ -65,22 +66,31 @@ if __name__ == "__main__":
 
         qdrant_client_manager.init()
         embedding_client_manager.init()
-        column_qdrant_repository = ColumnQdrantRepository(qdrant_client_manager.client)
-        metric_qdrant_repository = MetricQdrantRepository(qdrant_client_manager.client)
+        es_client_manager.init()
+        meta_mysql_client_manager.init()
+
+        async with meta_mysql_client_manager.session_factory() as meta_session:
+            meta_mysql_repository = MetaMySQLRepository(meta_session)
 
 
-        state=DataAgentState(query="统计华北地区的销售总额")
-        context=DataAgentContext(column_qdrant_repository=column_qdrant_repository,
-                                 embedding_client=embedding_client_manager.client,
-                                 metric_qdrant_repository=metric_qdrant_repository)
-        async for chunk in graph.stream(input=state,context=context,stream_mode="custom"):
-            print(chunk)
+            column_qdrant_repository = ColumnQdrantRepository(qdrant_client_manager.client)
+            metric_qdrant_repository = MetricQdrantRepository(qdrant_client_manager.client)
+            value_es_repository = ValueESRepository(es_client_manager.client)
+
+
+            state=DataAgentState(query="统计华北地区的销售总额")
+            context=DataAgentContext(column_qdrant_repository=column_qdrant_repository,
+                                    embedding_client=embedding_client_manager.client,
+                                    metric_qdrant_repository=metric_qdrant_repository,
+                                    value_es_repository=value_es_repository,
+                                    meta_mysql_repository=meta_mysql_repository)
+            async for chunk in graph.stream(input=state,context=context,stream_mode="custom"):
+                print(chunk)
 
         await qdrant_client_manager.close()
+        await es_client_manager.close()
 
 
-    import asyncio
-    asyncio.run(test())
 
 
 

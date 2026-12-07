@@ -44,3 +44,17 @@ class ValueESRepository:
             # 必须在循环内批量提交，否则只会写入最后一批
             await self.client.bulk(operations=batch_operations)
 
+    async def search(self,keyword:str,score_threshold:float=0.6,limit:int =  20)->list[ValueInfo]:
+        resp = await self.client.search(
+            index=self.index_name,
+            query={
+                "match":{
+                    "value":keyword
+                }
+            },
+            size=limit,
+            min_score=score_threshold
+        )
+
+        return [ValueInfo(**hit['_source']) for hit in resp['hits']['hits'] ]
+
