@@ -24,6 +24,15 @@ class TableInfoState(TypedDict):
     description:str #表的描述
     columns:list[ColumnInfoState] #表中的字段信息
 
+class DataInfoState(TypedDict):
+    data:str
+    weekday:str
+    quarter:str
+
+class DBInfoState(TypedDict):
+    dialect:str #数据库的方言
+    version:str #数据库的版本
+
 class DataAgentState(TypedDict):
     query:str #用户输入的查询语句
     keywords:list[str] #抽取的关键词
@@ -32,9 +41,13 @@ class DataAgentState(TypedDict):
     retrieved_metric_infos:list[MetricInfo] #从Qdrant中检索到的指标信息
     retrieved_value_infos:list[ValueInfo] #从ES中检索到的字段取值信息
 
-    table_infos:list[TableInfoState]
+    table_infos:list[TableInfoState] #表信息
     metric_infos:list[MetricInfoState] #从Qdrant中检索到的指标信息
 
+    data_info:DataInfoState #日期信息
+    db_info:DBInfoState #数据库信息
+
+    sql:str #生成的sql语句
 
     error:str #校验sql时出现的错误信息
 
