@@ -92,9 +92,5 @@ if __name__ == "__main__":
 
         await qdrant_client_manager.close()
         await es_client_manager.close()
-
-
-
-
-
-
+        await meta_mysql_client_manager.close()
+        await dw_mysql_client_manager.close()
