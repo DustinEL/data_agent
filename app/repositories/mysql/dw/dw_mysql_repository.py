@@ -31,7 +31,7 @@ class DWMySQLRepository:
         return {"version":version,"dialect":dialect}
 
     async def validate(self,sql:str):
-        sql = "explain {sql}"
+        sql = f"explain {sql}"
         await self.session.execute(text(sql))
 
     async def run(self,sql:str)->list[dict]:

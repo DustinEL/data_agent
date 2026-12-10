@@ -44,7 +44,7 @@ class DataAgentState(TypedDict):
     table_infos:list[TableInfoState] #表信息
     metric_infos:list[MetricInfoState] #从Qdrant中检索到的指标信息
 
-    data_info:DataInfoState #日期信息
+    date_info:DataInfoState #日期信息
     db_info:DBInfoState #数据库信息
 
     sql:str #生成的sql语句
