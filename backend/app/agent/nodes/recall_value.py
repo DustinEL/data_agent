@@ -3,7 +3,7 @@ from app.agent.state import DataAgentState
 from app.agent.context import DataAgentContext
 from langgraph.runtime import Runtime
 from langchain_core.prompts import PromptTemplate
-from langchain_core.output_parsers import JsonOutputParser, StrOutputParser
+from langchain_core.output_parsers import JsonOutputParser
 from app.entities.value_info import ValueInfo
 from app.prompt.prompt_loader import load_prompt
 from app.core.log import logger
@@ -21,7 +21,7 @@ async def recall_value(state:DataAgentState,runtime:Runtime[DataAgentContext]):
         #借助大模型扩展关键词
         prompt = PromptTemplate(template=load_prompt("extend_keywords_for_value_recall"),input_variables=['query'])
         output_parser = JsonOutputParser()
-        chain = prompt | llm | StrOutputParser() | (lambda text: text.replace("\u200b", "").replace("\ufeff", "")) | output_parser
+        chain = prompt | llm | output_parser
 
         result = await chain.ainvoke({"query":query})
 

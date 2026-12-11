@@ -6,7 +6,7 @@ from langchain_core.prompts import PromptTemplate
 
 from app.entities.metric_info import MetricInfo
 from app.prompt.prompt_loader import load_prompt
-from langchain_core.output_parsers import JsonOutputParser, StrOutputParser
+from langchain_core.output_parsers import JsonOutputParser
 from app.core.log import logger
 
 
@@ -23,7 +23,7 @@ async def recall_metric(state:DataAgentState,runtime:Runtime[DataAgentContext]):
         #借助大模型扩展关键词
         prompt = PromptTemplate(template=load_prompt("extend_keywords_for_metric_recall"),input_variables=['query'])
         output_parser = JsonOutputParser()
-        chain = prompt | llm | StrOutputParser() | (lambda text: text.replace("\u200b", "").replace("\ufeff", "")) | output_parser
+        chain = prompt | llm | output_parser
 
         result = await chain.ainvoke({"query":query})
 

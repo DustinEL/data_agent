@@ -4,7 +4,7 @@ from langgraph.runtime import Runtime
 from langchain_core.prompts import PromptTemplate
 from app.entities.column_info import ColumnInfo
 from app.prompt.prompt_loader import load_prompt
-from langchain_core.output_parsers import JsonOutputParser, StrOutputParser
+from langchain_core.output_parsers import JsonOutputParser
 from app.agent.llm import llm
 from app.core.log import logger
 
@@ -22,7 +22,7 @@ async def recall_column(state:DataAgentState,runtime:Runtime[DataAgentContext]):
         #借助大模型扩展关键词
         prompt = PromptTemplate(template=load_prompt("extend_keywords_for_column_recall"),input_variables=['query'])
         output_parser = JsonOutputParser()
-        chain = prompt | llm | StrOutputParser() | (lambda text: text.replace("\u200b", "").replace("\ufeff", "")) | output_parser
+        chain = prompt | llm | output_parser
 
         result = await chain.ainvoke({"query":query})
 

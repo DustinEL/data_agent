@@ -6,7 +6,7 @@ from app.agent.context import DataAgentContext
 from langgraph.runtime import Runtime
 from langchain_core.prompts import PromptTemplate
 from app.prompt.prompt_loader import load_prompt
-from langchain_core.output_parsers import JsonOutputParser, StrOutputParser
+from langchain_core.output_parsers import JsonOutputParser
 
 
 async def filter_table(state:DataAgentState,runtime:Runtime[DataAgentContext]):
@@ -19,7 +19,7 @@ async def filter_table(state:DataAgentState,runtime:Runtime[DataAgentContext]):
 
         prompt = PromptTemplate(template=load_prompt("filter_table_info"),input_variables=['query','table_infos'])
         output_parser = JsonOutputParser()
-        chain = prompt | llm | StrOutputParser() | (lambda text: text.replace("\u200b", "").replace("\ufeff", "")) | output_parser
+        chain = prompt | llm | output_parser
 
         result = await chain.ainvoke({"query":query,
                              "table_infos":yaml.dump(table_infos,allow_unicode=True,sort_keys=False)})

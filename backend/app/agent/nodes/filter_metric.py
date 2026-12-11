@@ -5,7 +5,7 @@ from app.agent.context import DataAgentContext
 from langgraph.runtime import Runtime
 from langchain_core.prompts import PromptTemplate
 from app.prompt.prompt_loader import load_prompt
-from langchain_core.output_parsers import JsonOutputParser, StrOutputParser
+from langchain_core.output_parsers import JsonOutputParser
 from app.core.log import logger
 from app.agent.llm import llm
 
@@ -21,7 +21,7 @@ async def filter_metric(state:DataAgentState,runtime:Runtime[DataAgentContext]):
 
         prompt = PromptTemplate(template=load_prompt("filter_metric_info"),input_variables=['query','metric_infos'])
         output_parser = JsonOutputParser()
-        chain = prompt | llm | StrOutputParser() | (lambda text: text.replace("\u200b", "").replace("\ufeff", "")) | output_parser
+        chain = prompt | llm | output_parser
 
         result = await chain.ainvoke({"query":query,
                              "metric_infos":yaml.dump(metric_infos,allow_unicode=True,sort_keys=False)})
